@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Task Factory — Innodata AI Hackathon Pitch Deck</title>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #04050c;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #eef0f6;
+      --muted: #b9becf;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    * { margin: 0; box-sizing: border-box; }
+    body {
+      font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 48px 68px 72px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+    .slide.active { display: flex; }
+    .kicker {
+      display: inline-flex; align-self: flex-start;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; color: var(--accent); font-weight: 500;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    h1 { font-size: 56px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; }
+    h2 { font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; }
+    p.lead { font-size: 20px; color: var(--muted); max-width: 900px; line-height: 1.5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .box h3 { font-size: 18px; margin-bottom: 10px; color: #fff; }
+    .box p, .box li { font-size: 15px; color: var(--muted); line-height: 1.55; }
+    .box ul { padding-left: 18px; }
+    .flow {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 8px;
+    }
+    .flow-step {
+      flex: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 14px; text-align: center;
+    }
+    .flow-step strong { display: block; font-size: 15px; margin-bottom: 6px; color: #fff; }
+    .flow-step span { font-size: 12px; color: var(--muted); }
+    .arrow { font-size: 22px; color: var(--accent); font-weight: 700; }
+    .thumb {
+      width: 100%; height: 145px; object-fit: contain;
+      background: #070b14; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .controls {
+      position: fixed; bottom: 20px; left: 68px; right: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 20; font-size: 13px; color: var(--muted);
+    }
+    .btn {
+      background: #fff; color: #2f2f33; border: none; border-radius: 999px;
+      padding: 8px 18px; font-weight: 600; cursor: pointer; font-family: inherit; font-size: 13px;
+    }
+    .btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .mono { font-family: Consolas, monospace; font-size: 13px; color: var(--accent); }
+    @media print {
+      body { overflow: visible; height: auto; background: #04050c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck { height: auto; }
+      .slide { display: flex !important; position: relative; height: 100vh; page-break-after: always; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <span class="kicker">Innodata AI Hackathon · Track 2 (Visual Problem &amp; Model Evaluation)</span>
+      <h1>Visual Task Factory</h1>
+      <p class="lead">A zero-contamination synthetic visual task generator and two-stage independent verification framework that reveals where multimodal AI succeeds or struggles.</p>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="box"><h3>Live Prototype</h3><p class="mono">https://visual-task-factory.onrender.com</p></div>
+        <div class="box"><h3>GitHub Repository</h3><p class="mono">github.com/jaysompura95/visual-task-factory</p></div>
+        <div class="box"><h3>Verification Guarantee</h3><p>27/27 tests passing (unit, API &amp; mutation tests) · 45/45 pixel-verified tasks</p></div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <span class="kicker">Problem Statement</span>
+      <h2>Multimodal AI Sounds Fluent — Even When Visually Wrong</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Where Vision-Language Models Fail Silently</h3>
+          <ul>
+            <li>Misreading <strong>non-zero y-axis baselines</strong> on bar charts.</li>
+            <li>Swapping <strong>(row, col)</strong> coordinates in spatial grids.</li>
+            <li>Breaking <strong>color-shape binding</strong> under distractors.</li>
+            <li>Off-by-one errors in <strong>dense object counting</strong>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Why Static Benchmarks Aren't Enough</h3>
+          <ul>
+            <li>Public datasets suffer from <strong>training-set contamination</strong>.</li>
+            <li>Crowd-sourced labels often contain human annotation errors.</li>
+            <li>No automated way to diagnose <em>why</em> a model failed (refusal vs. axis swap vs. binding error).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <span class="kicker">Brief About the Idea</span>
+      <h2>Closed-Loop Synthetic Generation + Independent Verification</h2>
+      <p class="lead">Instead of hand-labeling static images, Visual Task Factory renders deterministic PNGs directly from structured ground-truth world states, pixel-verifies every image, and grades model responses automatically.</p>
+      <div class="grid-3">
+        <div class="box"><h3>1. Parametric Factory</h3><p>Generates infinite fresh tasks from a <span class="mono">SHA-256</span> seed across 5 families and 3 difficulty tiers.</p></div>
+        <div class="box"><h3>2. Pre-Flight Pixel Check</h3><p>Independently inspects rendered PNG RGB values against <span class="mono">scene_spec</span> so images and answers cannot diverge.</p></div>
+        <div class="box"><h3>3. Diagnostic Grading</h3><p>Extracts answers from prose/JSON/tags and classifies failures into a structured error taxonomy.</p></div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <span class="kicker">Unique Selling Proposition (USP)</span>
+      <h2>Structural Variation &amp; Mutation-Tested Reliability</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Structural Difficulty Scaling (Not Rewording)</h3>
+          <ul>
+            <li><strong>Easy:</strong> Direct value labels, clean spacing, 0-baseline.</li>
+            <li><strong>Medium:</strong> Hidden value labels (forces axis interpolation), binding distractors.</li>
+            <li><strong>Hard:</strong> Non-zero y-axis baselines, multi-crossover lines, dense clutter.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Mutation-Tested Verifiers</h3>
+          <ul>
+            <li>Deliberately corrupting <span class="mono">expected</span> answers or erasing bar/grid pixels in PNGs is caught <strong>100% of the time</strong> by <span class="mono">verify_task_integrity()</span>.</li>
+            <li>Compares live VLMs (Gemini / OpenAI) against a pure-pixel CV baseline (<span class="mono">pixel-heuristic-cv</span>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <span class="kicker">Features &amp; Image Families</span>
+      <h2>5 Synthetic Visual Reasoning Families</h2>
+      <div class="grid-5">
+        <div class="box" style="padding:12px;">
+          <img class="thumb" src="../sample_outputs/suite/images/bar_chart_hard_tallest_bar_208_571c77b0.png" alt="Bar Chart" />
+          <h3>Bar Chart</h3>
+          <p style="font-size:12px;">Non-zero baselines, close distractors, argmax/diff.</p>
+        </div>
+        <div class="box" style="padding:12px;">
+          <img class="thumb" src="../sample_outputs/suite/images/line_chart_hard_crossover_count_215_2d310994.png" alt="Line Chart" />
+          <h3>Line Chart</h3>
+          <p style="font-size:12px;">Multi-series tracking, peaks, crossover counts.</p>
+        </div>
+        <div class="box" style="padding:12px;">
+          <img class="thumb" src="../sample_outputs/suite/images/spatial_grid_medium_relative_direction_221_b48d2a3c.png" alt="Spatial Grid" />
+          <h3>Spatial Grid</h3>
+          <p style="font-size:12px;">(row, col) lookup, relative direction, Manhattan dist.</p>
+        </div>
+        <div class="box" style="padding:12px;">
+          <img class="thumb" src="../sample_outputs/suite/images/structured_table_medium_column_sum_230_14666b91.png" alt="Structured Table" />
+          <h3>Table OCR</h3>
+          <p style="font-size:12px;">Cell lookup, column sums, row arithmetic.</p>
+        </div>
+        <div class="box" style="padding:12px;">
+          <img class="thumb" src="../sample_outputs/suite/images/visual_counting_medium_filtered_count_240_b071ef5b.png" alt="Visual Counting" />
+          <h3>Visual Counting</h3>
+          <p style="font-size:12px;">Dense counting, color-shape binding, scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <span class="kicker">Process Flow &amp; Architecture</span>
+      <h2>End-to-End Evaluation Pipeline</h2>
+      <div class="flow">
+        <div class="flow-step"><strong>1. Parametric Spec</strong><span>Family + Difficulty + Seed</span></div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><strong>2. PNG Renderer</strong><span>Pillow + NumPy + scene_spec</span></div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><strong>3. Stage 1 Verifier</strong><span>RGB Pixel &amp; Spec Check</span></div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><strong>4. Model Adapters</strong><span>Gemini / OpenAI / CV / Sim</span></div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><strong>5. Stage 2 Verifier</strong><span>Extract, Grade &amp; Classify</span></div>
+      </div>
+      <div class="box" style="margin-top:8px;">
+        <h3>Interfaces</h3>
+        <p><strong>Web Studio &amp; Failure Explorer:</strong> Starlette + WebGL2 UI (<span class="mono">vtf serve</span>) &nbsp;|&nbsp; <strong>CLI:</strong> <span class="mono">vtf generate / verify-suite / eval</span> &nbsp;|&nbsp; <strong>Docker:</strong> Reproducible container</p>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <span class="kicker">Validation Evidence &amp; Findings</span>
+      <h2>45-Task Benchmark Results</h2>
+      <div class="box">
+        <table>
+          <thead><tr><th>Model</th><th>Type</th><th>Overall Accuracy</th><th>Visual Counting</th><th>Spatial Grid / Table</th><th>Primary Failure Mode</th></tr></thead>
+          <tbody>
+            <tr><td><strong>sim-vlm-frontier</strong></td><td>Simulated Profile</td><td style="color:var(--good);font-weight:700;">88.9% (40/45)</td><td>100.0%</td><td>88.9% / 88.9%</td><td><span class="mono">axis_label_swap</span></td></tr>
+            <tr><td><strong>sim-vlm-light</strong></td><td>Simulated Profile</td><td style="color:var(--warn);font-weight:700;">55.6% (25/45)</td><td>33.3%</td><td>55.6% / 66.7%</td><td><span class="mono">axis_label_swap</span>, <span class="mono">color_shape_binding</span></td></tr>
+            <tr><td><strong>pixel-heuristic-cv</strong></td><td>Pure-Pixel CV</td><td style="color:var(--bad);font-weight:700;">33.3% (15/45)</td><td>88.9%</td><td>0.0% / 0.0%</td><td><span class="mono">refusal</span> (lacks OCR/relations)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead" style="font-size:16px;">All 27 automated tests (including 5 mutation tests) pass in <span class="mono">pytest -v</span>, and all 45 sample tasks pass <span class="mono">vtf verify-suite</span>.</p>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <span class="kicker">Technology Stack &amp; Implementation Cost</span>
+      <h2>Lightweight, Open-Source &amp; Cloud-Ready</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Technology Stack</h3>
+          <ul>
+            <li><strong>Core &amp; Vision:</strong> Python 3.12, Pillow, NumPy, Pydantic</li>
+            <li><strong>API &amp; UI:</strong> Starlette, Uvicorn, HTML5/CSS3/JS, WebGL2, Lenis</li>
+            <li><strong>Model SDKs:</strong> <span class="mono">google-genai</span>, <span class="mono">httpx</span> (OpenAI-compatible)</li>
+            <li><strong>DevOps &amp; QA:</strong> Pytest, Docker, Render, GitHub Actions CI</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Implementation Cost</h3>
+          <ul>
+            <li><strong>\$0 Infrastructure:</strong> Runs locally, in Docker, or on Render's free tier.</li>
+            <li><strong>\$0 Offline Benchmarking:</strong> Built-in <span class="mono">pixel-heuristic-cv</span> and simulated VLM profiles require no paid API credits.</li>
+            <li>Optional live Gemini / OpenAI evaluation via user-supplied API keys.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <span class="kicker">Hackathon Deliverables</span>
+      <h2>Ready to Inspect, Reproduce &amp; Demo</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Live Links</h3>
+          <ul>
+            <li><strong>Live App:</strong> <span class="mono">https://visual-task-factory.onrender.com</span></li>
+            <li><strong>GitHub:</strong> <span class="mono">https://github.com/jaysompura95/visual-task-factory</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Repository Deliverables</h3>
+          <ul>
+            <li><span class="mono">sample_outputs/</span> (45 verified PNGs + JSON/MD reports)</li>
+            <li><span class="mono">docs/TECHNICAL_DESIGN.md</span> &amp; <span class="mono">VALIDATION_EVIDENCE.md</span></li>
+            <li><span class="mono">tests/test_mutation_and_validation.py</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <span id="counter">Slide 1 / 9 · Use ← → keys or Print (Ctrl+P) to save PDF</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn ghost" onclick="move(-1)">← Prev</button>
+      <button class="btn" onclick="move(1)">Next →</button>
+      <button class="btn ghost" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.getElementById("counter").textContent = `Slide ${idx + 1} / ${slides.length} · Use ← → keys or Export PDF`;
+    }
+    function move(d) { show(idx + d); }
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === " ") move(1);
+      if (e.key === "ArrowLeft") move(-1);
+    });
+    show(0);
+  </script>
+</body>
+</html>
