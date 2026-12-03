@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Task Factory — Multimodal Verification Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #162033;
+      --border: #24324a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #08101e;
+      font-size: 15px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: #f8fafc;
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .field { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button.primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button.primary:hover { opacity: 0.94; }
+    button.primary:disabled { opacity: 0.5; cursor: wait; }
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pill.good { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    .pill.bad { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .pill.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .pill.info { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .img-stage {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .img-stage img {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .prompt-box {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kv {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kv .v { font-size: 15px; font-weight: 700; margin-top: 3px; word-break: break-word; }
+    pre {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      color: #cbd5e1;
+      max-height: 220px;
+    }
+    .hidden { display: none !important; }
+    .check-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .chk-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    }
+    .chk-pill input { width: auto; margin: 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    th, td {
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .bar-track {
+      width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .heat-cell {
+      text-align: center; font-weight: 700; border-radius: 6px; padding: 6px 8px;
+    }
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .res-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .res-card img {
+      width: 100%; height: 180px; object-fit: contain;
+      background: #070b14; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .insights-list { margin: 0; padding-left: 18px; line-height: 1.65; font-size: 13px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="logo">VTF</div>
+        <div>
+          <h1>Visual Task Factory</h1>
+          <p>Synthetic Multimodal Task Generation &amp; Independent Answer Verification</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('studio', this)">1. Task Factory Studio</button>
+        <button class="tab-btn" onclick="switchTab('arena', this)">2. Benchmark &amp; Failure Explorer</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: STUDIO -->
+    <section id="tab-studio" class="grid-2">
+      <div class="card">
+        <h2>Generator Controls</h2>
+        <div class="field">
+          <label for="st-family">Task Family</label>
+          <select id="st-family" onchange="syncQuestionTypes()"></select>
+        </div>
+        <div class="field">
+          <label for="st-qtype">Question Type</label>
+          <select id="st-qtype"></select>
+        </div>
+        <div class="field">
+          <label for="st-diff">Difficulty</label>
+          <select id="st-diff">
+            <option value="easy">Easy (clean cues, low clutter)</option>
+            <option value="medium" selected>Medium (no value labels, distractors)</option>
+            <option value="hard">Hard (non-zero baseline / dense clutter)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="st-seed">Deterministic Seed</label>
+          <div style="display:flex; gap:8px;">
+            <input id="st-seed" type="number" value="42" />
+            <button class="secondary" onclick="randomizeSeed()">Random</button>
+          </div>
+        </div>
+        <button class="primary" id="btn-gen" onclick="generateSingleTask()">Generate &amp; Pixel-Verify Task</button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+        <h2>Live Answer Verifier Probe</h2>
+        <div class="field">
+          <label for="probe-model">Evaluate With Model or Manual Text</label>
+          <select id="probe-model" onchange="toggleManualBox()">
+            <option value="manual-probe">Manual Answer Text (Test Verifier)</option>
+            <option value="pixel-heuristic-cv">pixel-heuristic-cv (Local CV Baseline)</option>
+            <option value="sim-vlm-frontier">sim-vlm-frontier (Simulated VLM)</option>
+            <option value="sim-vlm-light">sim-vlm-light (Simulated VLM)</option>
+            <option value="gemini:gemini-2.5-flash">gemini:gemini-2.5-flash (Live API)</option>
+          </select>
+        </div>
+        <div class="field" id="manual-ans-wrap">
+          <label for="probe-text">Candidate Answer (try raw text, JSON, or near-miss)</label>
+          <input id="probe-text" type="text" placeholder="e.g., North, (2, 3), or {'answer': 42}" />
+        </div>
+        <div class="field hidden" id="probe-gemini-wrap">
+          <label for="probe-gemini-key">Gemini API Key (optional if env var set)</label>
+          <input id="probe-gemini-key" type="password" placeholder="AIza..." />
+        </div>
+        <button class="primary" onclick="verifySingleAnswer()">Run Independent Verifier</button>
+        <div id="probe-verdict" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 style="margin:0;">Generated Task &amp; Ground Truth</h2>
+          <div id="st-integrity-badge"></div>
+        </div>
+        <div class="img-stage">
+          <img id="st-img" alt="Generated visual task preview" />
+        </div>
+        <div class="prompt-box" id="st-prompt">Click "Generate &amp; Pixel-Verify Task" to create a synthetic task.</div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Expected Answer</div><div class="v" id="st-expected">-</div></div>
+          <div class="kv"><div class="k">Grading Mode</div><div class="v" id="st-mode">-</div></div>
+          <div class="kv"><div class="k">Tolerance</div><div class="v" id="st-tol">-</div></div>
+          <div class="kv"><div class="k">Skills Tested</div><div class="v" id="st-skills" style="font-size:12px;">-</div></div>
+        </div>
+        <details>
+          <summary style="cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:8px;">Inspect Pixel Integrity &amp; Scene Ground-Truth Spec (JSON)</summary>
+          <pre id="st-json"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 2: ARENA / BENCHMARK -->
+    <section id="tab-arena" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Evaluation Suite Config</h2>
+          <div class="field">
+            <label>Models to Evaluate</label>
+            <div class="check-row" id="ar-models">
+              <label class="chk-pill"><input type="checkbox" value="sim-vlm-frontier" checked /> sim-vlm-frontier</label>
+              <label class="chk-pill"><input type="checkbox" value="sim-vlm-light" checked /> sim-vlm-light</label>
+              <label class="chk-pill"><input type="checkbox" value="pixel-heuristic-cv" checked /> pixel-heuristic-cv</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ar-live-model">Optional Live Multimodal Model</label>
+            <input id="ar-live-model" type="text" placeholder="e.g., gemini:gemini-2.5-flash or openai:gpt-4o" />
+          </div>
+          <div class="field">
+            <label for="ar-gemini-key">Gemini API Key (if using gemini:...)</label>
+            <input id="ar-gemini-key" type="password" placeholder="Optional if GEMINI_API_KEY env set" />
+          </div>
+          <div class="field">
+            <label for="ar-openai-key">OpenAI-Compat Key (if using openai:...)</label>
+            <input id="ar-openai-key" type="password" placeholder="Optional if OPENAI_API_KEY env set" />
+          </div>
+          <div class="field">
+            <label>Task Families</label>
+            <div class="check-row" id="ar-families"></div>
+          </div>
+          <div class="field">
+            <label for="ar-per-combo">Tasks per (Family × Difficulty)</label>
+            <select id="ar-per-combo">
+              <option value="1">1 (15 tasks total — fast demo)</option>
+              <option value="2" selected>2 (30 tasks total — balanced)</option>
+              <option value="3">3 (45 tasks total — thorough)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ar-seed">Base Seed</label>
+            <input id="ar-seed" type="number" value="100" />
+          </div>
+          <button class="primary" id="btn-run-eval" onclick="runBenchmark()">Run Multi-Model Evaluation</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h2 style="margin:0;">Leaderboard &amp; Diagnostic Insights</h2>
+              <button class="secondary hidden" id="btn-dl-md" onclick="downloadMarkdown()">Download Markdown Report</button>
+            </div>
+            <div id="ar-leaderboard"><p style="color:var(--muted);font-size:13px;">Run an evaluation suite to compare models across all 5 visual reasoning families.</p></div>
+            <ul class="insights-list" id="ar-insights" style="margin-top:12px;"></ul>
+          </div>
+
+          <div class="card">
+            <h2>Model × Task Family Accuracy Matrix</h2>
+            <div id="ar-matrix"><p style="color:var(--muted);font-size:13px;">Accuracy heatmap will appear here after evaluation.</p></div>
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h2 style="margin:0;">Task-by-Task Failure Explorer</h2>
+              <div style="display:flex; gap:8px;">
+                <select id="flt-status" onchange="renderResultCards()" style="width:auto;">
+                  <option value="all">All Verdicts</option>
+                  <option value="fail" selected>Failures Only</option>
+                  <option value="pass">Passes Only</option>
+                </select>
+                <select id="flt-model" onchange="renderResultCards()" style="width:auto;">
+                  <option value="all">All Models</option>
+                </select>
+              </div>
+            </div>
+            <div class="result-cards" id="ar-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let META = null;
+    let CURRENT_TASK = null;
+    let LAST_REPORT = null;
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-studio').classList.toggle('hidden', tab !== 'studio');
+      document.getElementById('tab-arena').classList.toggle('hidden', tab !== 'arena');
+    }
+
+    async function init() {
+      const res = await fetch('/api/meta');
+      META = await res.json();
+
+      const famSel = document.getElementById('st-family');
+      const arFams = document.getElementById('ar-families');
+      META.generators.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.family;
+        opt.textContent = g.family.replace('_', ' ').toUpperCase();
+        famSel.appendChild(opt);
+
+        const lbl = document.createElement('label');
+        lbl.className = 'chk-pill';
+        lbl.innerHTML = `<input type="checkbox" value="${g.family}" checked /> ${g.family}`;
+        arFams.appendChild(lbl);
+      });
+      syncQuestionTypes();
+      await generateSingleTask();
+    }
+
+    function syncQuestionTypes() {
+      const fam = document.getElementById('st-family').value;
+      const g = META.generators.find(x => x.family === fam);
+      const qSel = document.getElementById('st-qtype');
+      qSel.innerHTML = '';
+      (g ? g.question_types : []).forEach(q => {
+        const opt = document.createElement('option');
+        opt.value = q;
+        opt.textContent = q;
+        qSel.appendChild(opt);
+      });
+    }
+
+    function randomizeSeed() {
+      document.getElementById('st-seed').value = Math.floor(Math.random() * 9000) + 1;
+    }
+
+    function toggleManualBox() {
+      const m = document.getElementById('probe-model').value;
+      document.getElementById('manual-ans-wrap').classList.toggle('hidden', m !== 'manual-probe');
+      document.getElementById('probe-gemini-wrap').classList.toggle('hidden', !m.startsWith('gemini:'));
+    }
+
+    async function generateSingleTask() {
+      const btn = document.getElementById('btn-gen');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/tasks/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            family: document.getElementById('st-family').value,
+            question_type: document.getElementById('st-qtype').value,
+            difficulty: document.getElementById('st-diff').value,
+            seed: Number(document.getElementById('st-seed').value || 0),
+          })
+        });
+        CURRENT_TASK = await res.json();
+        document.getElementById('st-img').src = CURRENT_TASK.image_url + '?t=' + Date.now();
+        document.getElementById('st-prompt').textContent = CURRENT_TASK.prompt;
+        document.getElementById('st-expected').textContent = String(CURRENT_TASK.answer_spec.expected);
+        document.getElementById('st-mode').textContent = CURRENT_TASK.answer_spec.grading_mode;
+        document.getElementById('st-tol').textContent = `±${CURRENT_TASK.answer_spec.tolerance_abs}`;
+        document.getElementById('st-skills').textContent = (CURRENT_TASK.skills_tested || []).join(', ');
+        const passed = CURRENT_TASK.integrity && CURRENT_TASK.integrity.passed;
+        document.getElementById('st-integrity-badge').innerHTML = passed
+          ? `<span class="pill good">✓ Pixel &amp; Spec Integrity Verified</span>`
+          : `<span class="pill bad">✗ Integrity Mismatch</span>`;
+        document.getElementById('st-json').textContent = JSON.stringify({
+          integrity: CURRENT_TASK.integrity,
+          answer_spec: CURRENT_TASK.answer_spec,
+          scene_spec: CURRENT_TASK.scene_spec
+        }, null, 2);
+        document.getElementById('probe-verdict').innerHTML = '';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function verifySingleAnswer() {
+      if (!CURRENT_TASK) return;
+      const modelName = document.getElementById('probe-model').value;
+      const rawAnswer = document.getElementById('probe-text').value;
+      const res = await fetch('/api/verify-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          task_id: CURRENT_TASK.task_id,
+          model_name: modelName,
+          raw_answer: rawAnswer,
+          gemini_api_key: document.getElementById('probe-gemini-key').value.trim(),
+        })
+      });
+      const v = await res.json();
+      const cls = v.is_correct ? 'good' : 'bad';
+      document.getElementById('probe-verdict').innerHTML = `
+        <div class="kv" style="border-color:${v.is_correct ? 'var(--good)' : 'var(--bad)'}">
+          <div class="row-between">
+            <span class="pill ${cls}">${v.is_correct ? '✓ PASS' : '✗ FAIL'} (Score: ${v.score})</span>
+            <span class="pill info">${v.error_category}</span>
+          </div>
+          <div style="margin-top:8px;font-size:13px;"><strong>Extracted:</strong> ${v.extracted_answer ?? 'null'} &nbsp;|&nbsp; <strong>Expected:</strong> ${v.expected_answer}</div>
+          <div style="margin-top:4px;font-size:12px;color:var(--muted);">${v.explanation}</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--muted);">Raw: <code>${escapeHtml(v.raw_response)}</code></div>
+        </div>
+      `;
+    }
+
+    async function runBenchmark() {
+      const btn = document.getElementById('btn-run-eval');
+      btn.disabled = true;
+      btn.textContent = 'Running Suite & Verifiers...';
+      try {
+        const models = Array.from(document.querySelectorAll('#ar-models input:checked')).map(el => el.value);
+        const live = document.getElementById('ar-live-model').value.trim();
+        if (live) models.push(live);
+        const families = Array.from(document.querySelectorAll('#ar-families input:checked')).map(el => el.value);
+
+        const res = await fetch('/api/eval/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            models,
+            families,
+            difficulties: ['easy', 'medium', 'hard'],
+            tasks_per_combo: Number(document.getElementById('ar-per-combo').value),
+            base_seed: Number(document.getElementById('ar-seed').value || 100),
+            gemini_api_key: document.getElementById('ar-gemini-key').value.trim(),
+            openai_api_key: document.getElementById('ar-openai-key').value.trim(),
+          })
+        });
+        LAST_REPORT = await res.json();
+        renderReport();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Multi-Model Evaluation';
+      }
+    }
+
+    function heatStyle(acc) {
+      const pct = acc * 100;
+      if (pct >= 80) return 'background:rgba(34,197,94,0.22);color:#4ade80;';
+      if (pct >= 55) return 'background:rgba(245,158,11,0.22);color:#fbbf24;';
+      return 'background:rgba(239,68,68,0.22);color:#f87171;';
+    }
+
+    function renderReport() {
+      const r = LAST_REPORT;
+      if (!r) return;
+      document.getElementById('btn-dl-md').classList.remove('hidden');
+
+      // Leaderboard
+      const sorted = [...r.models].sort((a, b) => b.accuracy - a.accuracy);
+      let lbHtml = `<table><thead><tr><th>Model</th><th>Type</th><th>Accuracy</th><th>Easy / Med / Hard</th><th>Top Error</th></tr></thead><tbody>`;
+      sorted.forEach(m => {
+        const pct = (m.accuracy * 100).toFixed(1);
+        const color = m.accuracy >= 0.8 ? 'var(--good)' : (m.accuracy >= 0.55 ? 'var(--warn)' : 'var(--bad)');
+        const errs = Object.entries(m.error_breakdown).filter(([k, v]) => k !== 'none' && v > 0).sort((a, b) => b[1] - a[1]);
+        const topErr = errs.length ? `${errs[0][0]} (${errs[0][1]})` : 'none';
+        lbHtml += `<tr>
+          <td><strong>${escapeHtml(m.model_name)}</strong></td>
+          <td><span class="pill ${m.is_simulated ? 'warn' : 'info'}">${m.is_simulated ? 'Simulated' : 'Live / CV'}</span></td>
+          <td>
+            <div style="font-weight:700;">${pct}% (${m.correct_tasks}/${m.total_tasks})</div>
+            <div class="bar-track" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          </td>
+          <td>${((m.by_difficulty.easy||0)*100).toFixed(0)}% / ${((m.by_difficulty.medium||0)*100).toFixed(0)}% / ${((m.by_difficulty.hard||0)*100).toFixed(0)}%</td>
+          <td><code>${topErr}</code></td>
+        </tr>`;
+      });
+      lbHtml += `</tbody></table>`;
+      document.getElementById('ar-leaderboard').innerHTML = lbHtml;
+
+      document.getElementById('ar-insights').innerHTML = (r.insights || []).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+
+      // Matrix
+      const fams = Array.from(new Set(r.models.flatMap(m => Object.keys(m.by_family)))).sort();
+      let mxHtml = `<table><thead><tr><th>Model</th>${fams.map(f => `<th>${f}</th>`).join('')}</tr></thead><tbody>`;
+      sorted.forEach(m => {
+        mxHtml += `<tr><td><strong>${escapeHtml(m.model_name)}</strong></td>`;
+        fams.forEach(f => {
+          const acc = m.by_family[f] ?? 0;
+          mxHtml += `<td><div class="heat-cell" style="${heatStyle(acc)}">${(acc * 100).toFixed(0)}%</div></td>`;
+        });
+        mxHtml += `</tr>`;
+      });
+      mxHtml += `</tbody></table>`;
+      document.getElementById('ar-matrix').innerHTML = mxHtml;
+
+      // Filter dropdown
+      const fltM = document.getElementById('flt-model');
+      fltM.innerHTML = `<option value="all">All Models</option>`;
+      r.models.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.model_name;
+        o.textContent = m.model_name;
+        fltM.appendChild(o);
+      });
+      renderResultCards();
+    }
+
+    function renderResultCards() {
+      if (!LAST_REPORT) return;
+      const st = document.getElementById('flt-status').value;
+      const mdl = document.getElementById('flt-model').value;
+      const items = LAST_REPORT.results.filter(x => {
+        if (st === 'fail' && x.is_correct) return false;
+        if (st === 'pass' && !x.is_correct) return false;
+        if (mdl !== 'all' && x.model_name !== mdl) return false;
+        return true;
+      }).slice(0, 60);
+
+      const container = document.getElementById('ar-results');
+      if (!items.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:13px;">No matching verification items for current filter.</p>`;
+        return;
+      }
+      container.innerHTML = items.map(x => `
+        <div class="res-card">
+          <div class="row-between">
+            <span class="pill ${x.is_correct ? 'good' : 'bad'}">${x.is_correct ? '✓ PASS' : '✗ ' + x.error_category}</span>
+            <span style="font-size:11px;color:var(--muted);">${x.model_name} · ${x.family} (${x.difficulty})</span>
+          </div>
+          <img src="${LAST_REPORT.image_urls[x.task_id]}" alt="${x.task_id}" />
+          <div style="font-size:12px;color:#cbd5e1;">${escapeHtml(LAST_REPORT.prompts[x.task_id] || '')}</div>
+          <div style="font-size:12px;">
+            <strong>Expected:</strong> <code>${escapeHtml(String(x.expected_answer))}</code> &nbsp;|&nbsp;
+            <strong>Extracted:</strong> <code>${escapeHtml(String(x.extracted_answer ?? 'null'))}</code>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">${escapeHtml(x.explanation)}</div>
+        </div>
+      `).join('');
+    }
+
+    function downloadMarkdown() {
+      if (!LAST_REPORT || !LAST_REPORT.markdown_report) return;
+      const blob = new Blob([LAST_REPORT.markdown_report], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${LAST_REPORT.report_id}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
