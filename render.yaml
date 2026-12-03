@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: visual-task-factory
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/meta
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
