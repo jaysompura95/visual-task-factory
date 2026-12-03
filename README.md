@@ -94,5 +94,15 @@ src/visual_task_factory/
 ## Running Tests
 
 ```bash
-pytest
+pytest -v
 ```
+
+---
+
+## Hackathon Deliverables (Innodata AI Hackathon — Track 2)
+
+- **Technical Design**: [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md)
+- **Validation Evidence & Mutation Tests**: [`docs/VALIDATION_EVIDENCE.md`](docs/VALIDATION_EVIDENCE.md) & [`tests/test_mutation_and_validation.py`](tests/test_mutation_and_validation.py)
+- **Sample Outputs (45 Verified Tasks + Reports)**: [`sample_outputs/suite/tasks.jsonl`](sample_outputs/suite/tasks.jsonl) & [`sample_outputs/reports/latest_report.md`](sample_outputs/reports/latest_report.md)
+- **Demo Walkthrough Script**: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- **Docker**: `docker build -t visual-task-factory . && docker run --rm visual-task-factory python -m pytest -v`

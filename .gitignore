@@ -11,4 +11,5 @@ venv/
 artifacts/
 outputs/
 *.png
+!sample_outputs/**/*.png
 !docs/*.png

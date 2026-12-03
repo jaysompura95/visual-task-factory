@@ -265,7 +265,7 @@ class BarChartGenerator(BaseTaskGenerator):
             difficulty=difficulty,
             seed=seed,
             prompt=prompt,
-            image_path=str(img_path),
+            image_path=img_path.as_posix(),
             image_width=width,
             image_height=height,
             answer_spec=answer_spec,
