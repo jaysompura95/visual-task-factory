@@ -4,300 +4,515 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Visual Task Factory — Multimodal Verification Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    { "imports": { "lenis": "https://unpkg.com/lenis@1.3.19/dist/lenis.mjs" } }
+  </script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: rgba(15, 23, 42, 0.88);
-      --panel-2: #162033;
-      --border: #25344f;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --good: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --hero-base:          #04050c;
+      --heading:            #eef0f6;
+      --body-muted:         #b9becf;
+      --on-media:           #ffffff;
+      --action-inverse:     #ffffff;
+      --action-inverse-fg:  #2f2f33;
+      --glass-fill:         rgba(255, 255, 255, 0.08);
+      --glass-panel:        rgba(10, 12, 24, 0.68);
+      --glass-panel-2:      rgba(255, 255, 255, 0.05);
+      --glass-border:       rgba(255, 255, 255, 0.16);
+      --scrim:              rgba(4, 5, 12, 0.46);
+      --scrim-strong:       rgba(4, 5, 12, 0.68);
+      --scrim-soft:         rgba(4, 5, 12, 0.12);
+      --duration-fast:      150ms;
+      --ease-entrance:      cubic-bezier(0.2, 0, 0, 1);
+      --good:               #4ade80;
+      --warn:               #fbbf24;
+      --bad:                #f87171;
     }
-    * { box-sizing: border-box; }
+
+    * { margin: 0; box-sizing: border-box; }
+
     body {
-      margin: 0;
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.16) 0%, transparent 40%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 400;
+      background: var(--hero-base);
+      color: var(--heading);
+      overflow-x: hidden;
+      min-height: 100lvh;
+      line-height: 1.5;
     }
+
+    a, button { font: inherit; color: inherit; }
+    a { text-decoration: none; }
+
+    /* Layer 0: Full-bleed WebGL fluid simulation */
+    #fluid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Layer 1: Radial scrim for legibility */
+    .scrim-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        115% 95% at 50% 46%,
+        var(--scrim-strong) 0%,
+        var(--scrim-strong) 24%,
+        var(--scrim) 52%,
+        var(--scrim-soft) 100%
+      );
+    }
+
+    /* Layer 20: Top Glass Navigation */
     header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.82);
-      backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 20;
+      padding: 1.15rem 1.25rem;
+    }
+    @media (min-width: 640px) {
+      header { padding: 1.35rem 2.5rem; }
     }
     .nav-wrap {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 1rem;
       flex-wrap: wrap;
+      position: relative;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-weight: 800; color: #06101f;
-      font-size: 15px;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--on-media);
+      letter-spacing: -0.01em;
     }
-    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tabs { display: flex; gap: 8px; }
+    @media (min-width: 640px) { .brand { font-size: 1.3rem; } }
+    .brand svg { width: 1.45rem; height: 1.45rem; flex-shrink: 0; }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-fill);
+      padding: 0.25rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
     .tab-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 13px;
+      background: transparent;
+      border: none;
+      color: var(--body-muted);
+      padding: 0.5rem 1.05rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      font-size: 0.88rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color var(--duration-fast) var(--ease-entrance), background var(--duration-fast) var(--ease-entrance);
+      white-space: nowrap;
     }
+    .tab-btn:hover { color: var(--heading); }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.16));
-      border-color: var(--accent);
-      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--on-media);
     }
-    .gh-link {
-      font-size: 12px; color: var(--muted); text-decoration: none;
-      border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px;
-      background: var(--panel);
-    }
-    .gh-link:hover { color: #fff; border-color: var(--accent); }
-    main { max-width: 1360px; margin: 0 auto; padding: 24px; }
-    .presets-bar {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .preset-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 4px; }
-    .preset-chip {
-      background: rgba(22, 32, 51, 0.9);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+
+    .pill-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 2.55rem;
+      border-radius: 9999px;
+      background: var(--action-inverse);
+      color: var(--action-inverse-fg);
+      padding: 0 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: none;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background var(--duration-fast) var(--ease-entrance), transform var(--duration-fast) var(--ease-entrance);
+      white-space: nowrap;
     }
-    .preset-chip:hover { border-color: var(--accent); color: #fff; transform: translateY(-1px); }
+    .pill-cta:hover { background: rgba(255, 255, 255, 0.86); }
+    .pill-cta:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
+
+    /* Layer 10: Main Workspace */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.5rem 1.25rem 3.5rem;
+    }
+    @media (min-width: 640px) {
+      main { padding: 0.75rem 2.5rem 4rem; }
+    }
+
+    /* Compact Hero Header */
+    .hero-intro {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 0 1.5rem;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-fill);
+      padding: 0.38rem 0.95rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--body-muted);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hero-title {
+      margin-top: 1rem;
+      font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--heading);
+    }
+    .hero-sub {
+      margin-top: 0.65rem;
+      max-width: 44rem;
+      font-size: 0.98rem;
+      color: var(--body-muted);
+    }
+
+    /* Word-by-word & stagger reveal utilities */
+    .reveal-block {
+      opacity: 0;
+      transform: translateY(1.1rem);
+      transition: opacity 700ms var(--ease-entrance), transform 700ms var(--ease-entrance);
+    }
+    .reveal-block.from-top { transform: translateY(-0.75rem); }
+    .reveal-block.is-in { opacity: 1; transform: translateY(0); }
+
+    .word-span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(18px);
+      transition-property: opacity, transform;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .word-span.is-in { opacity: 1; transform: translateY(0); }
+
+    /* Presets bar */
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.35rem;
+    }
+    .preset-label { font-size: 0.78rem; color: var(--body-muted); font-weight: 500; margin-right: 0.25rem; }
+    .preset-chip {
+      background: var(--glass-fill);
+      border: 1px solid var(--glass-border);
+      color: var(--body-muted);
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all var(--duration-fast) var(--ease-entrance);
+    }
+    .preset-chip:hover { color: var(--on-media); border-color: rgba(255, 255, 255, 0.38); transform: translateY(-1px); }
+
+    /* Layout Grid */
     .grid-2 {
       display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 20px;
+      grid-template-columns: 365px 1fr;
+      gap: 1.25rem;
       align-items: start;
     }
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(8px);
+      background: var(--glass-panel);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.1rem;
+      padding: 1.25rem;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.36);
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 13px;
+      margin: 0 0 0.9rem;
+      font-size: 0.76rem;
+      font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--accent);
+      color: var(--body-muted);
     }
-    .field { margin-bottom: 12px; }
+    .field { margin-bottom: 0.85rem; }
     label {
-      display: block; font-size: 12px; font-weight: 600;
-      color: var(--muted); margin-bottom: 5px;
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--body-muted);
+      margin-bottom: 0.35rem;
     }
     select, input, textarea {
       width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 13px;
+      background: rgba(4, 5, 12, 0.65);
+      border: 1px solid var(--glass-border);
+      color: var(--heading);
+      border-radius: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.86rem;
       font-family: inherit;
+      outline: none;
+      transition: border-color var(--duration-fast) var(--ease-entrance);
     }
+    select:focus, input:focus, textarea:focus { border-color: rgba(255, 255, 255, 0.45); }
+    select option { background: #0a0d1a; color: var(--heading); }
+
     button.primary {
       width: 100%;
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      height: 2.75rem;
+      border-radius: 9999px;
+      background: var(--action-inverse);
+      color: var(--action-inverse-fg);
       border: none;
-      color: white;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 11px 16px;
-      border-radius: 9px;
+      font-weight: 500;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: background var(--duration-fast) var(--ease-entrance), opacity var(--duration-fast) ease;
     }
-    button.primary:hover { opacity: 0.94; }
-    button.primary:disabled { opacity: 0.5; cursor: wait; }
+    button.primary:hover { background: rgba(255, 255, 255, 0.86); }
+    button.primary:disabled { opacity: 0.55; cursor: wait; }
+
     button.secondary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
+      background: var(--glass-fill);
+      border: 1px solid var(--glass-border);
+      color: var(--heading);
+      padding: 0.55rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background var(--duration-fast) var(--ease-entrance);
     }
-    button.secondary:hover { border-color: var(--accent); }
+    button.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
     .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-fill);
     }
-    .pill.good { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
-    .pill.bad { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
-    .pill.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
-    .pill.info { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .pill.good { background: rgba(34, 197, 94, 0.14); color: var(--good); border-color: rgba(74, 222, 128, 0.35); }
+    .pill.bad { background: rgba(239, 68, 68, 0.14); color: var(--bad); border-color: rgba(248, 113, 113, 0.35); }
+    .pill.warn { background: rgba(245, 158, 11, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .pill.info { background: rgba(255, 255, 255, 0.1); color: var(--heading); border-color: var(--glass-border); }
+
     .img-stage {
-      background: #050810;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      background: rgba(4, 5, 12, 0.72);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.85rem;
+      padding: 0.85rem;
       text-align: center;
-      margin-bottom: 14px;
-      position: relative;
+      margin-bottom: 0.9rem;
     }
     .img-stage img {
-      max-width: 100%; max-height: 440px; border-radius: 8px;
-      border: 1px solid #1e293b; cursor: zoom-in;
-    }
-    .zoom-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
-    .prompt-box {
-      background: var(--panel-2);
-      border-left: 3px solid var(--accent);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-    .kv-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .kpi-card {
-      background: linear-gradient(145deg, rgba(22, 32, 51, 0.95), rgba(15, 23, 42, 0.95));
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .kpi-card .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-card .v { font-size: 22px; font-weight: 800; margin-top: 4px; color: #f8fafc; }
-    .kpi-card .s { font-size: 11px; color: var(--accent); margin-top: 3px; }
-    .kv {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .kv .v { font-size: 15px; font-weight: 700; margin-top: 3px; word-break: break-word; }
-    pre {
-      background: #050810;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
-      overflow-x: auto;
-      color: #cbd5e1;
-      max-height: 240px;
-    }
-    .hidden { display: none !important; }
-    .check-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .chk-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--panel-2); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
-    }
-    .chk-pill input { width: auto; margin: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .bar-track { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-    .heat-cell { text-align: center; font-weight: 700; border-radius: 6px; padding: 6px 8px; }
-    .result-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .res-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .res-card img {
-      width: 100%; height: 175px; object-fit: contain;
-      background: #050810; border-radius: 6px; border: 1px solid var(--border);
+      max-width: 100%;
+      max-height: 430px;
+      border-radius: 0.55rem;
       cursor: zoom-in;
     }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .insights-list { margin: 0; padding-left: 18px; line-height: 1.65; font-size: 13px; color: #cbd5e1; }
-    .tax-row { display: grid; grid-template-columns: 180px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86);
-      display: grid; place-items: center; z-index: 100; padding: 24px;
+    .zoom-hint { font-size: 0.72rem; color: var(--body-muted); margin-top: 0.45rem; }
+
+    .prompt-box {
+      background: var(--glass-panel-2);
+      border: 1px solid var(--glass-border);
+      border-left: 3px solid var(--on-media);
+      padding: 0.8rem 0.95rem;
+      border-radius: 0.7rem;
+      font-size: 0.94rem;
+      color: var(--heading);
+      margin-bottom: 0.9rem;
     }
-    .modal-backdrop img { max-width: 92vw; max-height: 88vh; border-radius: 10px; border: 1px solid var(--border); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .kv {
+      background: var(--glass-panel-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.7rem;
+      padding: 0.65rem 0.75rem;
+    }
+    .kv .k { font-size: 0.7rem; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kv .v { font-size: 0.95rem; font-weight: 500; margin-top: 0.2rem; word-break: break-word; color: var(--heading); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.8rem;
+    }
+    .kpi-card {
+      background: var(--glass-panel);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 0.95rem 1rem;
+      backdrop-filter: blur(14px);
+    }
+    .kpi-card .k { font-size: 0.7rem; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-card .v { font-size: 1.45rem; font-weight: 500; margin-top: 0.25rem; color: var(--on-media); }
+    .kpi-card .s { font-size: 0.74rem; color: var(--body-muted); margin-top: 0.2rem; }
+
+    pre {
+      background: rgba(4, 5, 12, 0.78);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.7rem;
+      padding: 0.75rem;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      color: var(--body-muted);
+      max-height: 240px;
+    }
+
+    .hidden { display: none !important; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.5rem; }
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--glass-panel-2);
+      border: 1px solid var(--glass-border);
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--body-muted);
+    }
+    .chk-pill input { width: auto; margin: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--glass-border); }
+    th { color: var(--body-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+
+    .bar-track { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 9999px; }
+    .heat-cell { text-align: center; font-weight: 500; border-radius: 0.5rem; padding: 0.4rem 0.5rem; }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.9rem;
+    }
+    .res-card {
+      background: var(--glass-panel-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.85rem;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .res-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: contain;
+      background: rgba(4, 5, 12, 0.75);
+      border-radius: 0.55rem;
+      border: 1px solid var(--glass-border);
+      cursor: zoom-in;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .insights-list { margin: 0; padding-left: 1.15rem; line-height: 1.65; font-size: 0.85rem; color: var(--body-muted); }
+    .tax-row { display: grid; grid-template-columns: 180px 1fr 44px; align-items: center; gap: 0.65rem; margin-bottom: 0.55rem; font-size: 0.8rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 12, 0.88);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      padding: 1.5rem;
+    }
+    .modal-backdrop img { max-width: 92vw; max-height: 88vh; border-radius: 0.75rem; border: 1px solid var(--glass-border); }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 0 1.25rem 1.75rem;
+      font-size: 0.78rem;
+      color: var(--body-muted);
+    }
   </style>
 </head>
 <body>
-  <header>
+  <canvas id="fluid-canvas" aria-hidden="true"></canvas>
+  <div class="scrim-layer" aria-hidden="true"></div>
+
+  <header class="reveal-block from-top" data-delay="150">
     <div class="nav-wrap">
-      <div class="brand">
-        <div class="logo">VTF</div>
-        <div>
-          <h1>Visual Task Factory</h1>
-          <p>Synthetic Multimodal Task Generation &amp; Two-Stage Independent Verification</p>
-        </div>
-      </div>
-      <div class="nav-right">
-        <div class="tabs">
-          <button class="tab-btn active" id="nav-studio" onclick="switchTab('studio', this)">1. Task Factory Studio</button>
-          <button class="tab-btn" id="nav-arena" onclick="switchTab('arena', this)">2. Benchmark &amp; Failure Explorer</button>
-        </div>
-        <a class="gh-link" href="https://github.com/jaysompura95/visual-task-factory" target="_blank" rel="noopener">GitHub Repo ↗</a>
-      </div>
+      <a href="/" class="brand">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M2.5 9c2.5 0 2.5 4.2 5 4.2S10 9 12 9s2.5 4.2 5 4.2S19.5 9 21.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M2.5 15c2.5 0 2.5 4.2 5 4.2S10 15 12 15s2.5 4.2 5 4.2S19.5 15 21.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+        <span>Visual Task Factory</span>
+      </a>
+
+      <nav class="nav-pill" aria-label="Workspace Views">
+        <button class="tab-btn active" id="nav-studio" onclick="switchTab('studio', this)">Task Factory Studio</button>
+        <button class="tab-btn" id="nav-arena" onclick="switchTab('arena', this)">Benchmark &amp; Failure Explorer</button>
+      </nav>
+
+      <a class="pill-cta" href="https://github.com/jaysompura95/visual-task-factory" target="_blank" rel="noopener">GitHub Repo ↗</a>
     </div>
   </header>
 
   <main>
+    <section class="hero-intro">
+      <p class="badge-pill reveal-block" data-delay="320">5 Task Families · Two-Stage Pixel Verification</p>
+      <h1 class="hero-title" id="hero-heading">Visual Task Factory</h1>
+      <p class="hero-sub" id="hero-sub">Generate synthetic visual tasks, verify pixel-level ground truth, and diagnose where multimodal AI succeeds or struggles.</p>
+    </section>
+
     <!-- TAB 1: STUDIO -->
-    <section id="tab-studio">
+    <section id="tab-studio" class="reveal-block" data-delay="1250">
       <div class="presets-bar">
         <span class="preset-label">Quick Stress-Test Presets:</span>
         <button class="preset-chip" onclick="applyPreset('bar_chart','tallest_bar','hard',208)">Bar Chart · Non-Zero Baseline</button>
@@ -335,7 +550,7 @@
           </div>
           <button class="primary" id="btn-gen" onclick="generateSingleTask()">Generate &amp; Pixel-Verify Task</button>
 
-          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+          <hr style="border:none;border-top:1px solid var(--glass-border);margin:1.1rem 0;" />
           <h2>Live Answer Verifier Probe</h2>
           <div class="field">
             <label for="probe-model">Evaluate With Model or Manual Text</label>
@@ -348,7 +563,7 @@
             </select>
           </div>
           <div class="field" id="manual-ans-wrap">
-            <label for="probe-text">Candidate Answer (try prose, JSON, or near-miss)</label>
+            <label for="probe-text">Candidate Answer (prose, JSON, or near-miss)</label>
             <input id="probe-text" type="text" placeholder="e.g., North, (2, 3), or {'answer': 42}" />
           </div>
           <div class="field hidden" id="probe-gemini-wrap">
@@ -356,11 +571,11 @@
             <input id="probe-gemini-key" type="password" placeholder="AIza..." />
           </div>
           <button class="primary" onclick="verifySingleAnswer()">Run Independent Verifier</button>
-          <div id="probe-verdict" style="margin-top:12px;"></div>
+          <div id="probe-verdict" style="margin-top:0.85rem;"></div>
         </div>
 
         <div class="card">
-          <div class="row-between" style="margin-bottom:12px;">
+          <div class="row-between" style="margin-bottom:0.85rem;">
             <h2 style="margin:0;">Generated Task &amp; Ground Truth</h2>
             <div id="st-integrity-badge"></div>
           </div>
@@ -373,10 +588,10 @@
             <div class="kv"><div class="k">Expected Answer</div><div class="v" id="st-expected">-</div></div>
             <div class="kv"><div class="k">Grading Mode</div><div class="v" id="st-mode">-</div></div>
             <div class="kv"><div class="k">Tolerance</div><div class="v" id="st-tol">-</div></div>
-            <div class="kv"><div class="k">Skills Tested</div><div class="v" id="st-skills" style="font-size:12px;">-</div></div>
+            <div class="kv"><div class="k">Skills Tested</div><div class="v" id="st-skills" style="font-size:0.78rem;">-</div></div>
           </div>
           <details>
-            <summary style="cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:8px;">Inspect Pixel Integrity &amp; Scene Ground-Truth Spec (JSON)</summary>
+            <summary style="cursor:pointer;font-size:0.78rem;color:var(--body-muted);margin-bottom:0.5rem;">Inspect Pixel Integrity &amp; Scene Ground-Truth Spec (JSON)</summary>
             <pre id="st-json"></pre>
           </details>
         </div>
@@ -427,16 +642,16 @@
           <button class="primary" id="btn-run-eval" onclick="runBenchmark()">Run Multi-Model Evaluation</button>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:18px;">
+        <div style="display:flex; flex-direction:column; gap:1.1rem;">
           <div class="kpi-row" id="ar-kpis"></div>
 
           <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
+            <div class="row-between" style="margin-bottom:0.65rem;">
               <h2 style="margin:0;">Leaderboard &amp; Diagnostic Insights</h2>
               <button class="secondary hidden" id="btn-dl-md" onclick="downloadMarkdown()">Download Markdown Report</button>
             </div>
-            <div id="ar-leaderboard"><p style="color:var(--muted);font-size:13px;">Loading benchmark...</p></div>
-            <ul class="insights-list" id="ar-insights" style="margin-top:12px;"></ul>
+            <div id="ar-leaderboard"><p style="color:var(--body-muted);font-size:0.84rem;">Loading benchmark...</p></div>
+            <ul class="insights-list" id="ar-insights" style="margin-top:0.8rem;"></ul>
           </div>
 
           <div class="card">
@@ -450,7 +665,7 @@
           </div>
 
           <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
+            <div class="row-between" style="margin-bottom:0.65rem;">
               <h2 style="margin:0;">Task-by-Task Failure Explorer</h2>
               <div style="display:flex; gap:8px;">
                 <select id="flt-status" onchange="renderResultCards()" style="width:auto;">
@@ -470,22 +685,658 @@
     </section>
   </main>
 
+  <footer class="reveal-block" data-delay="1550">
+    Visual Task Factory — Synthetic Multimodal Benchmarking &amp; Two-Stage Pixel Verification
+  </footer>
+
   <div id="lightbox" class="modal-backdrop hidden" onclick="this.classList.add('hidden')">
     <img id="lightbox-img" alt="Zoomed visual task" />
   </div>
 
+  <script type="module">
+    import Lenis from "lenis";
+    const lenis = new Lenis({ smoothWheel: true });
+    function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+  </script>
+
   <script>
+    function revealWords(el, baseDelay, stagger, dur) {
+      const words = el.textContent.trim().split(/\s+/);
+      el.textContent = "";
+      words.forEach((word, idx) => {
+        const span = document.createElement("span");
+        span.className = "word-span";
+        span.textContent = word;
+        span.style.transitionDuration = dur + "ms";
+        span.style.transitionDelay = (baseDelay + idx * stagger) + "ms";
+        el.appendChild(span);
+        if (idx < words.length - 1) el.appendChild(document.createTextNode(" "));
+      });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.querySelectorAll(".word-span").forEach(s => s.classList.add("is-in"));
+        });
+      });
+    }
+
+    function runEntranceReveals() {
+      const h = document.getElementById("hero-heading");
+      const sub = document.getElementById("hero-sub");
+      if (h) revealWords(h, 480, 85, 720);
+      if (sub) revealWords(sub, 900, 22, 600);
+      document.querySelectorAll(".reveal-block").forEach(el => {
+        const d = Number(el.dataset.delay || 0);
+        setTimeout(() => el.classList.add("is-in"), d);
+      });
+    }
+
+    function fluidSimulation(canvas) {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+
+      let config = {
+        SIM_RESOLUTION: 200,
+        DYE_RESOLUTION: 512,
+        DENSITY_DISSIPATION: 0.958,
+        VELOCITY_DISSIPATION: 0.96,
+        PRESSURE_DISSIPATION: 0.8,
+        PRESSURE_ITERATIONS: 20,
+        CURL: 42,
+        SPLAT_RADIUS: 0.22,
+        SHADING: true,
+        COLORFUL: true,
+        PAUSED: false,
+        BACK_COLOR: { r: 4, g: 5, b: 12 },
+        TRANSPARENT: false,
+        BLOOM: false,
+        BLOOM_ITERATIONS: 8,
+        BLOOM_RESOLUTION: 256,
+        BLOOM_INTENSITY: 0.8,
+        BLOOM_THRESHOLD: 0.8,
+        BLOOM_SOFT_KNEE: 0.7
+      };
+
+      function pointerPrototype() {
+        this.id = -1; this.x = 0; this.y = 0; this.dx = 0; this.dy = 0;
+        this.down = false; this.moved = false; this.color = [30, 0, 300];
+      }
+
+      let pointers = [];
+      let splatStack = [];
+      let bloomFramebuffers = [];
+      pointers.push(new pointerPrototype());
+
+      const { gl, ext } = getWebGLContext(canvas);
+      if (!gl) return;
+
+      if (isMobile()) config.SHADING = false;
+      if (!ext.supportLinearFiltering) { config.SHADING = false; config.BLOOM = false; }
+
+      function getWebGLContext(canvas) {
+        const params = { alpha: true, depth: false, stencil: false, antialias: false, preserveDrawingBuffer: false };
+        let gl = canvas.getContext("webgl2", params);
+        const isWebGL2 = !!gl;
+        if (!isWebGL2) gl = canvas.getContext("webgl", params) || canvas.getContext("experimental-webgl", params);
+        if (!gl) return { gl: null, ext: {} };
+
+        let halfFloat;
+        let supportLinearFiltering;
+        if (isWebGL2) {
+          gl.getExtension("EXT_color_buffer_float");
+          supportLinearFiltering = gl.getExtension("OES_texture_float_linear");
+        } else {
+          halfFloat = gl.getExtension("OES_texture_half_float");
+          supportLinearFiltering = gl.getExtension("OES_texture_half_float_linear");
+        }
+        gl.clearColor(0.0, 0.0, 0.0, 1.0);
+        const halfFloatTexType = isWebGL2 ? gl.HALF_FLOAT : halfFloat.HALF_FLOAT_OES;
+        let formatRGBA, formatRG, formatR;
+        if (isWebGL2) {
+          formatRGBA = getSupportedFormat(gl, gl.RGBA16F, gl.RGBA, halfFloatTexType);
+          formatRG = getSupportedFormat(gl, gl.RG16F, gl.RG, halfFloatTexType);
+          formatR = getSupportedFormat(gl, gl.R16F, gl.RED, halfFloatTexType);
+        } else {
+          formatRGBA = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+          formatRG = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+          formatR = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+        }
+        return { gl, ext: { formatRGBA, formatRG, formatR, halfFloatTexType, supportLinearFiltering } };
+      }
+
+      function getSupportedFormat(gl, internalFormat, format, type) {
+        if (!supportRenderTextureFormat(gl, internalFormat, format, type)) {
+          switch (internalFormat) {
+            case gl.R16F: return getSupportedFormat(gl, gl.RG16F, gl.RG, type);
+            case gl.RG16F: return getSupportedFormat(gl, gl.RGBA16F, gl.RGBA, type);
+            default: return null;
+          }
+        }
+        return { internalFormat, format };
+      }
+
+      function supportRenderTextureFormat(gl, internalFormat, format, type) {
+        let texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, 4, 4, 0, format, type, null);
+        let fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        return gl.checkFramebufferStatus(gl.FRAMEBUFFER) == gl.FRAMEBUFFER_COMPLETE;
+      }
+
+      function isMobile() { return /Mobi|Android/i.test(navigator.userAgent); }
+
+      class GLProgram {
+        constructor(vertexShader, fragmentShader) {
+          this.uniforms = {};
+          this.program = gl.createProgram();
+          gl.attachShader(this.program, vertexShader);
+          gl.attachShader(this.program, fragmentShader);
+          gl.linkProgram(this.program);
+          if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) throw gl.getProgramInfoLog(this.program);
+          const uniformCount = gl.getProgramParameter(this.program, gl.ACTIVE_UNIFORMS);
+          for (let i = 0; i < uniformCount; i++) {
+            const uniformName = gl.getActiveUniform(this.program, i).name;
+            this.uniforms[uniformName] = gl.getUniformLocation(this.program, uniformName);
+          }
+        }
+        bind() { gl.useProgram(this.program); }
+      }
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(shader);
+        return shader;
+      }
+
+      const baseVertexShader = compileShader(gl.VERTEX_SHADER, `
+        precision highp float;
+        attribute vec2 aPosition;
+        varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
+        uniform vec2 texelSize;
+        void main () {
+          vUv = aPosition * 0.5 + 0.5;
+          vL = vUv - vec2(texelSize.x, 0.0);
+          vR = vUv + vec2(texelSize.x, 0.0);
+          vT = vUv + vec2(0.0, texelSize.y);
+          vB = vUv - vec2(0.0, texelSize.y);
+          gl_Position = vec4(aPosition, 0.0, 1.0);
+        }
+      `);
+      const clearShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; precision mediump sampler2D;
+        varying highp vec2 vUv; uniform sampler2D uTexture; uniform float value;
+        void main () { gl_FragColor = value * texture2D(uTexture, vUv); }
+      `);
+      const colorShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; uniform vec4 color;
+        void main () { gl_FragColor = color; }
+      `);
+      const displayShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; uniform sampler2D uTexture;
+        void main () { vec3 C = texture2D(uTexture, vUv).rgb; float a = max(C.r, max(C.g, C.b)); gl_FragColor = vec4(C, a); }
+      `);
+      const displayShadingShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
+        uniform sampler2D uTexture; uniform vec2 texelSize;
+        void main () {
+          vec3 L = texture2D(uTexture, vL).rgb; vec3 R = texture2D(uTexture, vR).rgb;
+          vec3 T = texture2D(uTexture, vT).rgb; vec3 B = texture2D(uTexture, vB).rgb;
+          vec3 C = texture2D(uTexture, vUv).rgb;
+          float dx = length(R) - length(L); float dy = length(T) - length(B);
+          vec3 n = normalize(vec3(dx, dy, length(texelSize)));
+          float diffuse = clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.7, 0.7, 1.0);
+          C.rgb *= diffuse;
+          gl_FragColor = vec4(C, max(C.r, max(C.g, C.b)));
+        }
+      `);
+      const splatShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; uniform sampler2D uTarget; uniform float aspectRatio;
+        uniform vec3 color; uniform vec2 point; uniform float radius;
+        void main () {
+          vec2 p = vUv - point.xy; p.x *= aspectRatio;
+          vec3 splat = exp(-dot(p, p) / radius) * color;
+          vec3 base = texture2D(uTarget, vUv).xyz;
+          gl_FragColor = vec4(base + splat, 1.0);
+        }
+      `);
+      const advectionManualFilteringShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; uniform sampler2D uVelocity; uniform sampler2D uSource;
+        uniform vec2 texelSize; uniform vec2 dyeTexelSize; uniform float dt; uniform float dissipation;
+        vec4 bilerp (sampler2D sam, vec2 uv, vec2 tsize) {
+          vec2 st = uv / tsize - 0.5; vec2 iuv = floor(st); vec2 fuv = fract(st);
+          vec4 a = texture2D(sam, (iuv + vec2(0.5, 0.5)) * tsize);
+          vec4 b = texture2D(sam, (iuv + vec2(1.5, 0.5)) * tsize);
+          vec4 c = texture2D(sam, (iuv + vec2(0.5, 1.5)) * tsize);
+          vec4 d = texture2D(sam, (iuv + vec2(1.5, 1.5)) * tsize);
+          return mix(mix(a, b, fuv.x), mix(c, d, fuv.x), fuv.y);
+        }
+        void main () {
+          vec2 coord = vUv - dt * bilerp(uVelocity, vUv, texelSize).xy * texelSize;
+          gl_FragColor = dissipation * bilerp(uSource, coord, dyeTexelSize);
+          gl_FragColor.a = 1.0;
+        }
+      `);
+      const advectionShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; uniform sampler2D uVelocity; uniform sampler2D uSource;
+        uniform vec2 texelSize; uniform float dt; uniform float dissipation;
+        void main () {
+          vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
+          gl_FragColor = dissipation * texture2D(uSource, coord);
+          gl_FragColor.a = 1.0;
+        }
+      `);
+      const divergenceShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; precision mediump sampler2D;
+        varying highp vec2 vUv; varying highp vec2 vL; varying highp vec2 vR; varying highp vec2 vT; varying highp vec2 vB;
+        uniform sampler2D uVelocity;
+        void main () {
+          float L = texture2D(uVelocity, vL).x; float R = texture2D(uVelocity, vR).x;
+          float T = texture2D(uVelocity, vT).y; float B = texture2D(uVelocity, vB).y;
+          vec2 C = texture2D(uVelocity, vUv).xy;
+          if (vL.x < 0.0) { L = -C.x; } if (vR.x > 1.0) { R = -C.x; }
+          if (vT.y > 1.0) { T = -C.y; } if (vB.y < 0.0) { B = -C.y; }
+          gl_FragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
+        }
+      `);
+      const curlShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; precision mediump sampler2D;
+        varying highp vec2 vUv; varying highp vec2 vL; varying highp vec2 vR; varying highp vec2 vT; varying highp vec2 vB;
+        uniform sampler2D uVelocity;
+        void main () {
+          float L = texture2D(uVelocity, vL).y; float R = texture2D(uVelocity, vR).y;
+          float T = texture2D(uVelocity, vT).x; float B = texture2D(uVelocity, vB).x;
+          gl_FragColor = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
+        }
+      `);
+      const vorticityShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision highp float; precision highp sampler2D;
+        varying vec2 vUv; varying vec2 vL; varying vec2 vR; varying vec2 vT; varying vec2 vB;
+        uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform float curl; uniform float dt;
+        void main () {
+          float L = texture2D(uCurl, vL).x; float R = texture2D(uCurl, vR).x;
+          float T = texture2D(uCurl, vT).x; float B = texture2D(uCurl, vB).x;
+          float C = texture2D(uCurl, vUv).x;
+          vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+          force /= length(force) + 0.0001; force *= curl * C; force.y *= -1.0;
+          gl_FragColor = vec4(texture2D(uVelocity, vUv).xy + force * dt, 0.0, 1.0);
+        }
+      `);
+      const pressureShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; precision mediump sampler2D;
+        varying highp vec2 vUv; varying highp vec2 vL; varying highp vec2 vR; varying highp vec2 vT; varying highp vec2 vB;
+        uniform sampler2D uPressure; uniform sampler2D uDivergence;
+        void main () {
+          float L = texture2D(uPressure, vL).x; float R = texture2D(uPressure, vR).x;
+          float T = texture2D(uPressure, vT).x; float B = texture2D(uPressure, vB).x;
+          float divergence = texture2D(uDivergence, vUv).x;
+          gl_FragColor = vec4((L + R + B + T - divergence) * 0.25, 0.0, 0.0, 1.0);
+        }
+      `);
+      const gradientSubtractShader = compileShader(gl.FRAGMENT_SHADER, `
+        precision mediump float; precision mediump sampler2D;
+        varying highp vec2 vUv; varying highp vec2 vL; varying highp vec2 vR; varying highp vec2 vT; varying highp vec2 vB;
+        uniform sampler2D uPressure; uniform sampler2D uVelocity;
+        void main () {
+          float L = texture2D(uPressure, vL).x; float R = texture2D(uPressure, vR).x;
+          float T = texture2D(uPressure, vT).x; float B = texture2D(uPressure, vB).x;
+          vec2 velocity = texture2D(uVelocity, vUv).xy - vec2(R - L, T - B);
+          gl_FragColor = vec4(velocity, 0.0, 1.0);
+        }
+      `);
+
+      const blit = (() => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(0);
+        return (destination) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, destination);
+          gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+        };
+      })();
+
+      let simWidth, simHeight, dyeWidth, dyeHeight, density, velocity, divergence, curl, pressure;
+      const clearProgram = new GLProgram(baseVertexShader, clearShader);
+      const colorProgram = new GLProgram(baseVertexShader, colorShader);
+      const displayProgram = new GLProgram(baseVertexShader, displayShader);
+      const displayShadingProgram = new GLProgram(baseVertexShader, displayShadingShader);
+      const splatProgram = new GLProgram(baseVertexShader, splatShader);
+      const advectionProgram = new GLProgram(baseVertexShader, ext.supportLinearFiltering ? advectionShader : advectionManualFilteringShader);
+      const divergenceProgram = new GLProgram(baseVertexShader, divergenceShader);
+      const curlProgram = new GLProgram(baseVertexShader, curlShader);
+      const vorticityProgram = new GLProgram(baseVertexShader, vorticityShader);
+      const pressureProgram = new GLProgram(baseVertexShader, pressureShader);
+      const gradienSubtractProgram = new GLProgram(baseVertexShader, gradientSubtractShader);
+
+      function initFramebuffers() {
+        let simRes = getResolution(config.SIM_RESOLUTION);
+        let dyeRes = getResolution(config.DYE_RESOLUTION);
+        simWidth = simRes.width; simHeight = simRes.height;
+        dyeWidth = dyeRes.width; dyeHeight = dyeRes.height;
+        const texType = ext.halfFloatTexType;
+        const rgba = ext.formatRGBA, rg = ext.formatRG, r = ext.formatR;
+        const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
+        density = density == null
+          ? createDoubleFBO(dyeWidth, dyeHeight, rgba.internalFormat, rgba.format, texType, filtering)
+          : resizeDoubleFBO(density, dyeWidth, dyeHeight, rgba.internalFormat, rgba.format, texType, filtering);
+        velocity = velocity == null
+          ? createDoubleFBO(simWidth, simHeight, rg.internalFormat, rg.format, texType, filtering)
+          : resizeDoubleFBO(velocity, simWidth, simHeight, rg.internalFormat, rg.format, texType, filtering);
+        divergence = createFBO(simWidth, simHeight, r.internalFormat, r.format, texType, gl.NEAREST);
+        curl = createFBO(simWidth, simHeight, r.internalFormat, r.format, texType, gl.NEAREST);
+        pressure = createDoubleFBO(simWidth, simHeight, r.internalFormat, r.format, texType, gl.NEAREST);
+      }
+
+      function createFBO(w, h, internalFormat, format, type, param) {
+        gl.activeTexture(gl.TEXTURE0);
+        let texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, param);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, param);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
+        let fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return {
+          texture, fbo, width: w, height: h,
+          attach(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TEXTURE_2D, texture); return id; }
+        };
+      }
+
+      function createDoubleFBO(w, h, internalFormat, format, type, param) {
+        let fbo1 = createFBO(w, h, internalFormat, format, type, param);
+        let fbo2 = createFBO(w, h, internalFormat, format, type, param);
+        return {
+          get read() { return fbo1; }, set read(v) { fbo1 = v; },
+          get write() { return fbo2; }, set write(v) { fbo2 = v; },
+          swap() { let t = fbo1; fbo1 = fbo2; fbo2 = t; }
+        };
+      }
+
+      function resizeFBO(target, w, h, internalFormat, format, type, param) {
+        let newFBO = createFBO(w, h, internalFormat, format, type, param);
+        clearProgram.bind();
+        gl.uniform1i(clearProgram.uniforms.uTexture, target.attach(0));
+        gl.uniform1f(clearProgram.uniforms.value, 1);
+        blit(newFBO.fbo);
+        return newFBO;
+      }
+
+      function resizeDoubleFBO(target, w, h, internalFormat, format, type, param) {
+        target.read = resizeFBO(target.read, w, h, internalFormat, format, type, param);
+        target.write = createFBO(w, h, internalFormat, format, type, param);
+        return target;
+      }
+
+      initFramebuffers();
+      multipleSplats(34);
+      for (let i = 0; i < 8; i++) splatStack.push(10 + parseInt(Math.random() * 10));
+
+      let lastColorChangeTime = Date.now();
+      let virtualSeeded = false;
+      let orbitAngle = 0;
+      let vPrevX = 0, vPrevY = 0;
+      let virtualColor = null;
+      let lastVColorTime = 0;
+      const engineStart = Date.now();
+      const ORBIT_RADIUS = 300;
+      const ORBIT_SPEED = 0.026;
+      const ORBIT_START_DELAY = 700;
+
+      update();
+
+      function update() {
+        resizeCanvas();
+        driveVirtualPointer();
+        input();
+        if (!config.PAUSED) step(0.016);
+        render(null);
+        requestAnimationFrame(update);
+      }
+
+      function driveVirtualPointer() {
+        if (Date.now() - engineStart < ORBIT_START_DELAY) return;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const base = Math.min(ORBIT_RADIUS, canvas.width * 0.35, canvas.height * 0.35);
+        const r = base * (0.72 + 0.28 * Math.sin(orbitAngle * 0.37));
+        orbitAngle += ORBIT_SPEED;
+        const x = cx + Math.cos(orbitAngle) * r;
+        const y = cy + Math.sin(orbitAngle) * r;
+        if (!virtualSeeded) { virtualSeeded = true; vPrevX = x; vPrevY = y; return; }
+        if (!virtualColor || Date.now() - lastVColorTime > 120) {
+          virtualColor = generateColor();
+          virtualColor.r *= 3.2; virtualColor.g *= 3.2; virtualColor.b *= 3.2;
+          lastVColorTime = Date.now();
+        }
+        splat(x, y, (x - vPrevX) * 9.0, (y - vPrevY) * 9.0, virtualColor);
+        vPrevX = x; vPrevY = y;
+      }
+
+      function input() {
+        if (splatStack.length > 0) multipleSplats(splatStack.pop());
+        for (let i = 0; i < pointers.length; i++) {
+          const p = pointers[i];
+          if (p.moved) { splat(p.x, p.y, p.dx, p.dy, p.color); p.moved = false; }
+        }
+        if (!config.COLORFUL) return;
+        if (lastColorChangeTime + 100 < Date.now()) {
+          lastColorChangeTime = Date.now();
+          for (let i = 0; i < pointers.length; i++) pointers[i].color = generateColor();
+        }
+      }
+
+      function step(dt) {
+        gl.disable(gl.BLEND);
+        gl.viewport(0, 0, simWidth, simHeight);
+
+        curlProgram.bind();
+        gl.uniform2f(curlProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        gl.uniform1i(curlProgram.uniforms.uVelocity, velocity.read.attach(0));
+        blit(curl.fbo);
+
+        vorticityProgram.bind();
+        gl.uniform2f(vorticityProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(vorticityProgram.uniforms.uCurl, curl.attach(1));
+        gl.uniform1f(vorticityProgram.uniforms.curl, config.CURL);
+        gl.uniform1f(vorticityProgram.uniforms.dt, dt);
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        divergenceProgram.bind();
+        gl.uniform2f(divergenceProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        gl.uniform1i(divergenceProgram.uniforms.uVelocity, velocity.read.attach(0));
+        blit(divergence.fbo);
+
+        clearProgram.bind();
+        gl.uniform1i(clearProgram.uniforms.uTexture, pressure.read.attach(0));
+        gl.uniform1f(clearProgram.uniforms.value, config.PRESSURE_DISSIPATION);
+        blit(pressure.write.fbo);
+        pressure.swap();
+
+        pressureProgram.bind();
+        gl.uniform2f(pressureProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        gl.uniform1i(pressureProgram.uniforms.uDivergence, divergence.attach(0));
+        for (let i = 0; i < config.PRESSURE_ITERATIONS; i++) {
+          gl.uniform1i(pressureProgram.uniforms.uPressure, pressure.read.attach(1));
+          blit(pressure.write.fbo);
+          pressure.swap();
+        }
+
+        gradienSubtractProgram.bind();
+        gl.uniform2f(gradienSubtractProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        gl.uniform1i(gradienSubtractProgram.uniforms.uPressure, pressure.read.attach(0));
+        gl.uniform1i(gradienSubtractProgram.uniforms.uVelocity, velocity.read.attach(1));
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        advectionProgram.bind();
+        gl.uniform2f(advectionProgram.uniforms.texelSize, 1.0 / simWidth, 1.0 / simHeight);
+        if (!ext.supportLinearFiltering)
+          gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, 1.0 / simWidth, 1.0 / simHeight);
+        let velocityId = velocity.read.attach(0);
+        gl.uniform1i(advectionProgram.uniforms.uVelocity, velocityId);
+        gl.uniform1i(advectionProgram.uniforms.uSource, velocityId);
+        gl.uniform1f(advectionProgram.uniforms.dt, dt);
+        gl.uniform1f(advectionProgram.uniforms.dissipation, config.VELOCITY_DISSIPATION);
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        gl.viewport(0, 0, dyeWidth, dyeHeight);
+        if (!ext.supportLinearFiltering)
+          gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, 1.0 / dyeWidth, 1.0 / dyeHeight);
+        gl.uniform1i(advectionProgram.uniforms.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(advectionProgram.uniforms.uSource, density.read.attach(1));
+        gl.uniform1f(advectionProgram.uniforms.dissipation, config.DENSITY_DISSIPATION);
+        blit(density.write.fbo);
+        density.swap();
+      }
+
+      function render(target) {
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.enable(gl.BLEND);
+        let width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
+        gl.viewport(0, 0, width, height);
+
+        colorProgram.bind();
+        let bc = config.BACK_COLOR;
+        gl.uniform4f(colorProgram.uniforms.color, bc.r / 255, bc.g / 255, bc.b / 255, 1);
+        blit(target);
+
+        let program = config.SHADING ? displayShadingProgram : displayProgram;
+        program.bind();
+        if (config.SHADING) gl.uniform2f(program.uniforms.texelSize, 1.0 / width, 1.0 / height);
+        gl.uniform1i(program.uniforms.uTexture, density.read.attach(0));
+        blit(target);
+      }
+
+      function splat(x, y, dx, dy, color) {
+        gl.viewport(0, 0, simWidth, simHeight);
+        splatProgram.bind();
+        gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
+        gl.uniform1f(splatProgram.uniforms.aspectRatio, canvas.width / canvas.height);
+        gl.uniform2f(splatProgram.uniforms.point, x / canvas.width, 1.0 - y / canvas.height);
+        gl.uniform3f(splatProgram.uniforms.color, dx, -dy, 1.0);
+        gl.uniform1f(splatProgram.uniforms.radius, config.SPLAT_RADIUS / 100.0);
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        gl.viewport(0, 0, dyeWidth, dyeHeight);
+        gl.uniform1i(splatProgram.uniforms.uTarget, density.read.attach(0));
+        gl.uniform3f(splatProgram.uniforms.color, color.r, color.g, color.b);
+        blit(density.write.fbo);
+        density.swap();
+      }
+
+      function multipleSplats(amount) {
+        for (let i = 0; i < amount; i++) {
+          const color = generateColor();
+          color.r *= 10.0; color.g *= 10.0; color.b *= 10.0;
+          splat(
+            canvas.width * Math.random(),
+            canvas.height * Math.random(),
+            1000 * (Math.random() - 0.5),
+            1000 * (Math.random() - 0.5),
+            color
+          );
+        }
+      }
+
+      function resizeCanvas() {
+        if (canvas.width != canvas.clientWidth || canvas.height != canvas.clientHeight) {
+          canvas.width = canvas.clientWidth;
+          canvas.height = canvas.clientHeight;
+          initFramebuffers();
+        }
+      }
+
+      function pointerPos(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      window.addEventListener("mousemove", e => {
+        const { x, y } = pointerPos(e.clientX, e.clientY);
+        const p = pointers[0];
+        if (!p.everMoved) { p.everMoved = true; p.x = x; p.y = y; p.down = true; return; }
+        p.down = true; p.moved = true;
+        p.dx = (x - p.x) * 5.0; p.dy = (y - p.y) * 5.0;
+        p.x = x; p.y = y; p.color = generateColor();
+      });
+
+      window.addEventListener("touchmove", e => {
+        const touches = e.targetTouches;
+        for (let i = 0; i < touches.length; i++) {
+          if (i >= pointers.length) pointers.push(new pointerPrototype());
+          const p = pointers[i];
+          const { x, y } = pointerPos(touches[i].clientX, touches[i].clientY);
+          p.down = true; p.moved = p.everMoved === true; p.everMoved = true;
+          p.dx = (x - p.x) * 8.0; p.dy = (y - p.y) * 8.0;
+          p.x = x; p.y = y;
+        }
+      }, { passive: true });
+
+      function generateColor() {
+        const h = 0.5 + Math.random() * 0.42;
+        let c = HSVtoRGB(h, 0.95, 1.0);
+        c.r *= 0.92; c.g *= 0.92; c.b *= 0.92;
+        return c;
+      }
+
+      function HSVtoRGB(h, s, v) {
+        let r, g, b, i = Math.floor(h * 6), f = h * 6 - i;
+        let p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+        switch (i % 6) {
+          case 0: r = v, g = t, b = p; break;
+          case 1: r = q, g = v, b = p; break;
+          case 2: r = p, g = v, b = t; break;
+          case 3: r = p, g = q, b = v; break;
+          case 4: r = t, g = p, b = v; break;
+          case 5: r = v, g = p, b = q; break;
+        }
+        return { r, g, b };
+      }
+
+      function getResolution(resolution) {
+        let aspectRatio = gl.drawingBufferWidth / gl.drawingBufferHeight;
+        if (aspectRatio < 1) aspectRatio = 1.0 / aspectRatio;
+        let max = Math.round(resolution * aspectRatio), min = Math.round(resolution);
+        return gl.drawingBufferWidth > gl.drawingBufferHeight ? { width: max, height: min } : { width: min, height: max };
+      }
+    }
+
+    // ---- Visual Task Factory Application Logic ----
     let META = null;
     let CURRENT_TASK = null;
     let LAST_REPORT = null;
     let BENCHMARK_LOADED = false;
 
     function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-studio').classList.toggle('hidden', tab !== 'studio');
-      document.getElementById('tab-arena').classList.toggle('hidden', tab !== 'arena');
-      if (tab === 'arena' && !BENCHMARK_LOADED) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-studio").classList.toggle("hidden", tab !== "studio");
+      document.getElementById("tab-arena").classList.toggle("hidden", tab !== "arena");
+      if (tab === "arena" && !BENCHMARK_LOADED) {
         BENCHMARK_LOADED = true;
         runBenchmark();
       }
@@ -493,37 +1344,43 @@
 
     function openLightbox(src) {
       if (!src) return;
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox').classList.remove('hidden');
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.remove("hidden");
     }
 
     async function init() {
-      const res = await fetch('/api/meta');
+      runEntranceReveals();
+      const canvas = document.getElementById("fluid-canvas");
+      if (canvas) {
+        try { fluidSimulation(canvas); } catch (e) { console.warn("WebGL fluid fallback:", e); }
+      }
+
+      const res = await fetch("/api/meta");
       META = await res.json();
 
-      const famSel = document.getElementById('st-family');
-      const arFams = document.getElementById('ar-families');
+      const famSel = document.getElementById("st-family");
+      const arFams = document.getElementById("ar-families");
       META.generators.forEach(g => {
-        const opt = document.createElement('option');
+        const opt = document.createElement("option");
         opt.value = g.family;
-        opt.textContent = g.family.replace('_', ' ').toUpperCase();
+        opt.textContent = g.family.replace("_", " ").toUpperCase();
         famSel.appendChild(opt);
 
-        const lbl = document.createElement('label');
-        lbl.className = 'chk-pill';
+        const lbl = document.createElement("label");
+        lbl.className = "chk-pill";
         lbl.innerHTML = `<input type="checkbox" value="${g.family}" checked /> ${g.family}`;
         arFams.appendChild(lbl);
       });
-      await applyPreset('bar_chart', 'tallest_bar', 'hard', 208);
+      await applyPreset("bar_chart", "tallest_bar", "hard", 208);
     }
 
     function syncQuestionTypes(preferred) {
-      const fam = document.getElementById('st-family').value;
+      const fam = document.getElementById("st-family").value;
       const g = META.generators.find(x => x.family === fam);
-      const qSel = document.getElementById('st-qtype');
-      qSel.innerHTML = '';
+      const qSel = document.getElementById("st-qtype");
+      qSel.innerHTML = "";
       (g ? g.question_types : []).forEach(q => {
-        const opt = document.createElement('option');
+        const opt = document.createElement("option");
         opt.value = q;
         opt.textContent = q;
         qSel.appendChild(opt);
@@ -532,54 +1389,54 @@
     }
 
     async function applyPreset(family, qtype, diff, seed) {
-      document.getElementById('st-family').value = family;
+      document.getElementById("st-family").value = family;
       syncQuestionTypes(qtype);
-      document.getElementById('st-diff').value = diff;
-      document.getElementById('st-seed').value = seed;
+      document.getElementById("st-diff").value = diff;
+      document.getElementById("st-seed").value = seed;
       await generateSingleTask();
     }
 
     function randomizeSeed() {
-      document.getElementById('st-seed').value = Math.floor(Math.random() * 9000) + 1;
+      document.getElementById("st-seed").value = Math.floor(Math.random() * 9000) + 1;
     }
 
     function toggleManualBox() {
-      const m = document.getElementById('probe-model').value;
-      document.getElementById('manual-ans-wrap').classList.toggle('hidden', m !== 'manual-probe');
-      document.getElementById('probe-gemini-wrap').classList.toggle('hidden', !m.startsWith('gemini:'));
+      const m = document.getElementById("probe-model").value;
+      document.getElementById("manual-ans-wrap").classList.toggle("hidden", m !== "manual-probe");
+      document.getElementById("probe-gemini-wrap").classList.toggle("hidden", !m.startsWith("gemini:"));
     }
 
     async function generateSingleTask() {
-      const btn = document.getElementById('btn-gen');
+      const btn = document.getElementById("btn-gen");
       btn.disabled = true;
       try {
-        const res = await fetch('/api/tasks/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const res = await fetch("/api/tasks/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            family: document.getElementById('st-family').value,
-            question_type: document.getElementById('st-qtype').value,
-            difficulty: document.getElementById('st-diff').value,
-            seed: Number(document.getElementById('st-seed').value || 0),
+            family: document.getElementById("st-family").value,
+            question_type: document.getElementById("st-qtype").value,
+            difficulty: document.getElementById("st-diff").value,
+            seed: Number(document.getElementById("st-seed").value || 0),
           })
         });
         CURRENT_TASK = await res.json();
-        document.getElementById('st-img').src = CURRENT_TASK.image_url + '?t=' + Date.now();
-        document.getElementById('st-prompt').textContent = CURRENT_TASK.prompt;
-        document.getElementById('st-expected').textContent = String(CURRENT_TASK.answer_spec.expected);
-        document.getElementById('st-mode').textContent = CURRENT_TASK.answer_spec.grading_mode;
-        document.getElementById('st-tol').textContent = `±${CURRENT_TASK.answer_spec.tolerance_abs}`;
-        document.getElementById('st-skills').textContent = (CURRENT_TASK.skills_tested || []).join(', ');
+        document.getElementById("st-img").src = CURRENT_TASK.image_url + "?t=" + Date.now();
+        document.getElementById("st-prompt").textContent = CURRENT_TASK.prompt;
+        document.getElementById("st-expected").textContent = String(CURRENT_TASK.answer_spec.expected);
+        document.getElementById("st-mode").textContent = CURRENT_TASK.answer_spec.grading_mode;
+        document.getElementById("st-tol").textContent = `±${CURRENT_TASK.answer_spec.tolerance_abs}`;
+        document.getElementById("st-skills").textContent = (CURRENT_TASK.skills_tested || []).join(", ");
         const passed = CURRENT_TASK.integrity && CURRENT_TASK.integrity.passed;
-        document.getElementById('st-integrity-badge').innerHTML = passed
+        document.getElementById("st-integrity-badge").innerHTML = passed
           ? `<span class="pill good">✓ Pixel &amp; Spec Integrity Verified</span>`
           : `<span class="pill bad">✗ Integrity Mismatch</span>`;
-        document.getElementById('st-json').textContent = JSON.stringify({
+        document.getElementById("st-json").textContent = JSON.stringify({
           integrity: CURRENT_TASK.integrity,
           answer_spec: CURRENT_TASK.answer_spec,
           scene_spec: CURRENT_TASK.scene_spec
         }, null, 2);
-        document.getElementById('probe-verdict').innerHTML = '';
+        document.getElementById("probe-verdict").innerHTML = "";
       } finally {
         btn.disabled = false;
       }
@@ -587,75 +1444,75 @@
 
     async function verifySingleAnswer() {
       if (!CURRENT_TASK) return;
-      const modelName = document.getElementById('probe-model').value;
-      const rawAnswer = document.getElementById('probe-text').value;
-      const res = await fetch('/api/verify-answer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const modelName = document.getElementById("probe-model").value;
+      const rawAnswer = document.getElementById("probe-text").value;
+      const res = await fetch("/api/verify-answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           task_id: CURRENT_TASK.task_id,
           model_name: modelName,
           raw_answer: rawAnswer,
-          gemini_api_key: document.getElementById('probe-gemini-key').value.trim(),
+          gemini_api_key: document.getElementById("probe-gemini-key").value.trim(),
         })
       });
       const v = await res.json();
-      const cls = v.is_correct ? 'good' : 'bad';
-      document.getElementById('probe-verdict').innerHTML = `
-        <div class="kv" style="border-color:${v.is_correct ? 'var(--good)' : 'var(--bad)'}">
+      const cls = v.is_correct ? "good" : "bad";
+      document.getElementById("probe-verdict").innerHTML = `
+        <div class="kv" style="border-color:${v.is_correct ? "var(--good)" : "var(--bad)"}">
           <div class="row-between">
-            <span class="pill ${cls}">${v.is_correct ? '✓ PASS' : '✗ FAIL'} (Score: ${v.score})</span>
+            <span class="pill ${cls}">${v.is_correct ? "✓ PASS" : "✗ FAIL"} (Score: ${v.score})</span>
             <span class="pill info">${v.error_category}</span>
           </div>
-          <div style="margin-top:8px;font-size:13px;"><strong>Extracted:</strong> ${v.extracted_answer ?? 'null'} &nbsp;|&nbsp; <strong>Expected:</strong> ${v.expected_answer}</div>
-          <div style="margin-top:4px;font-size:12px;color:var(--muted);">${v.explanation}</div>
-          <div style="margin-top:4px;font-size:11px;color:var(--muted);">Raw: <code>${escapeHtml(v.raw_response)}</code></div>
+          <div style="margin-top:8px;font-size:13px;"><strong>Extracted:</strong> ${v.extracted_answer ?? "null"} &nbsp;|&nbsp; <strong>Expected:</strong> ${v.expected_answer}</div>
+          <div style="margin-top:4px;font-size:12px;color:var(--body-muted);">${v.explanation}</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--body-muted);">Raw: <code>${escapeHtml(v.raw_response)}</code></div>
         </div>
       `;
     }
 
     async function runBenchmark() {
-      const btn = document.getElementById('btn-run-eval');
+      const btn = document.getElementById("btn-run-eval");
       btn.disabled = true;
-      btn.textContent = 'Running Suite & Verifiers...';
+      btn.textContent = "Running Suite & Verifiers...";
       try {
-        const models = Array.from(document.querySelectorAll('#ar-models input:checked')).map(el => el.value);
-        const live = document.getElementById('ar-live-model').value.trim();
+        const models = Array.from(document.querySelectorAll("#ar-models input:checked")).map(el => el.value);
+        const live = document.getElementById("ar-live-model").value.trim();
         if (live) models.push(live);
-        const families = Array.from(document.querySelectorAll('#ar-families input:checked')).map(el => el.value);
+        const families = Array.from(document.querySelectorAll("#ar-families input:checked")).map(el => el.value);
 
-        const res = await fetch('/api/eval/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const res = await fetch("/api/eval/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             models,
             families,
-            difficulties: ['easy', 'medium', 'hard'],
-            tasks_per_combo: Number(document.getElementById('ar-per-combo').value),
-            base_seed: Number(document.getElementById('ar-seed').value || 200),
-            gemini_api_key: document.getElementById('ar-gemini-key').value.trim(),
-            openai_api_key: document.getElementById('ar-openai-key').value.trim(),
+            difficulties: ["easy", "medium", "hard"],
+            tasks_per_combo: Number(document.getElementById("ar-per-combo").value),
+            base_seed: Number(document.getElementById("ar-seed").value || 200),
+            gemini_api_key: document.getElementById("ar-gemini-key").value.trim(),
+            openai_api_key: document.getElementById("ar-openai-key").value.trim(),
           })
         });
         LAST_REPORT = await res.json();
         renderReport();
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Run Multi-Model Evaluation';
+        btn.textContent = "Run Multi-Model Evaluation";
       }
     }
 
     function heatStyle(acc) {
       const pct = acc * 100;
-      if (pct >= 80) return 'background:rgba(34,197,94,0.22);color:#4ade80;';
-      if (pct >= 55) return 'background:rgba(245,158,11,0.22);color:#fbbf24;';
-      return 'background:rgba(239,68,68,0.22);color:#f87171;';
+      if (pct >= 80) return "background:rgba(34,197,94,0.22);color:#4ade80;";
+      if (pct >= 55) return "background:rgba(245,158,11,0.22);color:#fbbf24;";
+      return "background:rgba(239,68,68,0.22);color:#f87171;";
     }
 
     function renderReport() {
       const r = LAST_REPORT;
       if (!r) return;
-      document.getElementById('btn-dl-md').classList.remove('hidden');
+      document.getElementById("btn-dl-md").classList.remove("hidden");
 
       const sorted = [...r.models].sort((a, b) => b.accuracy - a.accuracy);
       const top = sorted[0];
@@ -666,36 +1523,36 @@
       });
       const topErrEntry = Object.entries(errTotals).sort((a, b) => b[1] - a[1])[0];
 
-      document.getElementById('ar-kpis').innerHTML = `
-        <div class="kpi-card"><div class="k">Top Model</div><div class="v">${(top.accuracy*100).toFixed(1)}%</div><div class="s">${escapeHtml(top.model_name)}</div></div>
+      document.getElementById("ar-kpis").innerHTML = `
+        <div class="kpi-card"><div class="k">Top Model</div><div class="v">${(top.accuracy * 100).toFixed(1)}%</div><div class="s">${escapeHtml(top.model_name)}</div></div>
         <div class="kpi-card"><div class="k">Verified Tasks</div><div class="v">${r.total_tasks}</div><div class="s">100% Pixel Integrity Passed</div></div>
         <div class="kpi-card"><div class="k">Total Verdicts</div><div class="v">${r.results.length}</div><div class="s">${totalFailures} Failures Diagnosed</div></div>
-        <div class="kpi-card"><div class="k">#1 Failure Mode</div><div class="v" style="font-size:16px;">${topErrEntry ? topErrEntry[0] : 'none'}</div><div class="s">${topErrEntry ? topErrEntry[1] + ' occurrences' : '0 failures'}</div></div>
+        <div class="kpi-card"><div class="k">#1 Failure Mode</div><div class="v" style="font-size:16px;">${topErrEntry ? topErrEntry[0] : "none"}</div><div class="s">${topErrEntry ? topErrEntry[1] + " occurrences" : "0 failures"}</div></div>
       `;
 
       let lbHtml = `<table><thead><tr><th>Model</th><th>Type</th><th>Accuracy</th><th>Easy / Med / Hard</th><th>Top Error</th></tr></thead><tbody>`;
       sorted.forEach(m => {
         const pct = (m.accuracy * 100).toFixed(1);
-        const color = m.accuracy >= 0.8 ? 'var(--good)' : (m.accuracy >= 0.55 ? 'var(--warn)' : 'var(--bad)');
-        const errs = Object.entries(m.error_breakdown).filter(([k, v]) => k !== 'none' && v > 0).sort((a, b) => b[1] - a[1]);
-        const topErr = errs.length ? `${errs[0][0]} (${errs[0][1]})` : 'none';
+        const color = m.accuracy >= 0.8 ? "var(--good)" : (m.accuracy >= 0.55 ? "var(--warn)" : "var(--bad)");
+        const errs = Object.entries(m.error_breakdown).filter(([k, v]) => k !== "none" && v > 0).sort((a, b) => b[1] - a[1]);
+        const topErr = errs.length ? `${errs[0][0]} (${errs[0][1]})` : "none";
         lbHtml += `<tr>
           <td><strong>${escapeHtml(m.model_name)}</strong></td>
-          <td><span class="pill ${m.is_simulated ? 'warn' : 'info'}">${m.is_simulated ? 'Simulated' : 'Live / CV'}</span></td>
+          <td><span class="pill ${m.is_simulated ? "warn" : "info"}">${m.is_simulated ? "Simulated" : "Live / CV"}</span></td>
           <td>
-            <div style="font-weight:700;">${pct}% (${m.correct_tasks}/${m.total_tasks})</div>
+            <div style="font-weight:500;">${pct}% (${m.correct_tasks}/${m.total_tasks})</div>
             <div class="bar-track" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
           </td>
-          <td>${((m.by_difficulty.easy||0)*100).toFixed(0)}% / ${((m.by_difficulty.medium||0)*100).toFixed(0)}% / ${((m.by_difficulty.hard||0)*100).toFixed(0)}%</td>
+          <td>${((m.by_difficulty.easy || 0) * 100).toFixed(0)}% / ${((m.by_difficulty.medium || 0) * 100).toFixed(0)}% / ${((m.by_difficulty.hard || 0) * 100).toFixed(0)}%</td>
           <td><code>${topErr}</code></td>
         </tr>`;
       });
       lbHtml += `</tbody></table>`;
-      document.getElementById('ar-leaderboard').innerHTML = lbHtml;
-      document.getElementById('ar-insights').innerHTML = (r.insights || []).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+      document.getElementById("ar-leaderboard").innerHTML = lbHtml;
+      document.getElementById("ar-insights").innerHTML = (r.insights || []).map(i => `<li>${escapeHtml(i)}</li>`).join("");
 
       const fams = Array.from(new Set(r.models.flatMap(m => Object.keys(m.by_family)))).sort();
-      let mxHtml = `<table><thead><tr><th>Model</th>${fams.map(f => `<th>${f}</th>`).join('')}</tr></thead><tbody>`;
+      let mxHtml = `<table><thead><tr><th>Model</th>${fams.map(f => `<th>${f}</th>`).join("")}</tr></thead><tbody>`;
       sorted.forEach(m => {
         mxHtml += `<tr><td><strong>${escapeHtml(m.model_name)}</strong></td>`;
         fams.forEach(f => {
@@ -705,20 +1562,19 @@
         mxHtml += `</tr>`;
       });
       mxHtml += `</tbody></table>`;
-      document.getElementById('ar-matrix').innerHTML = mxHtml;
+      document.getElementById("ar-matrix").innerHTML = mxHtml;
 
-      // Failure taxonomy chart
       const maxErr = Math.max(1, ...Object.values(errTotals));
       const taxRows = Object.entries(errTotals).sort((a, b) => b[1] - a[1]).map(([cat, cnt]) => {
         const w = Math.round((cnt / maxErr) * 100);
         return `<div class="tax-row"><code>${cat}</code><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:var(--bad);"></div></div><strong>${cnt}</strong></div>`;
-      }).join('');
-      document.getElementById('ar-taxonomy').innerHTML = taxRows || `<p style="color:var(--muted);font-size:13px;">Zero failures recorded.</p>`;
+      }).join("");
+      document.getElementById("ar-taxonomy").innerHTML = taxRows || `<p style="color:var(--body-muted);font-size:13px;">Zero failures recorded.</p>`;
 
-      const fltM = document.getElementById('flt-model');
+      const fltM = document.getElementById("flt-model");
       fltM.innerHTML = `<option value="all">All Models</option>`;
       r.models.forEach(m => {
-        const o = document.createElement('option');
+        const o = document.createElement("option");
         o.value = m.model_name;
         o.textContent = m.model_name;
         fltM.appendChild(o);
@@ -728,42 +1584,42 @@
 
     function renderResultCards() {
       if (!LAST_REPORT) return;
-      const st = document.getElementById('flt-status').value;
-      const mdl = document.getElementById('flt-model').value;
+      const st = document.getElementById("flt-status").value;
+      const mdl = document.getElementById("flt-model").value;
       const items = LAST_REPORT.results.filter(x => {
-        if (st === 'fail' && x.is_correct) return false;
-        if (st === 'pass' && !x.is_correct) return false;
-        if (mdl !== 'all' && x.model_name !== mdl) return false;
+        if (st === "fail" && x.is_correct) return false;
+        if (st === "pass" && !x.is_correct) return false;
+        if (mdl !== "all" && x.model_name !== mdl) return false;
         return true;
       }).slice(0, 60);
 
-      const container = document.getElementById('ar-results');
+      const container = document.getElementById("ar-results");
       if (!items.length) {
-        container.innerHTML = `<p style="color:var(--muted);font-size:13px;">No matching verification items for current filter.</p>`;
+        container.innerHTML = `<p style="color:var(--body-muted);font-size:13px;">No matching verification items for current filter.</p>`;
         return;
       }
       container.innerHTML = items.map(x => `
         <div class="res-card">
           <div class="row-between">
-            <span class="pill ${x.is_correct ? 'good' : 'bad'}">${x.is_correct ? '✓ PASS' : '✗ ' + x.error_category}</span>
-            <span style="font-size:11px;color:var(--muted);">${x.model_name} · ${x.family} (${x.difficulty})</span>
+            <span class="pill ${x.is_correct ? "good" : "bad"}">${x.is_correct ? "✓ PASS" : "✗ " + x.error_category}</span>
+            <span style="font-size:11px;color:var(--body-muted);">${x.model_name} · ${x.family} (${x.difficulty})</span>
           </div>
           <img src="${LAST_REPORT.image_urls[x.task_id]}" alt="${x.task_id}" onclick="openLightbox(this.src)" />
-          <div style="font-size:12px;color:#cbd5e1;">${escapeHtml(LAST_REPORT.prompts[x.task_id] || '')}</div>
+          <div style="font-size:12px;color:var(--heading);">${escapeHtml(LAST_REPORT.prompts[x.task_id] || "")}</div>
           <div style="font-size:12px;">
             <strong>Expected:</strong> <code>${escapeHtml(String(x.expected_answer))}</code> &nbsp;|&nbsp;
-            <strong>Extracted:</strong> <code>${escapeHtml(String(x.extracted_answer ?? 'null'))}</code>
+            <strong>Extracted:</strong> <code>${escapeHtml(String(x.extracted_answer ?? "null"))}</code>
           </div>
-          <div style="font-size:11px;color:var(--muted);">${escapeHtml(x.explanation)}</div>
+          <div style="font-size:11px;color:var(--body-muted);">${escapeHtml(x.explanation)}</div>
         </div>
-      `).join('');
+      `).join("");
     }
 
     function downloadMarkdown() {
       if (!LAST_REPORT || !LAST_REPORT.markdown_report) return;
-      const blob = new Blob([LAST_REPORT.markdown_report], { type: 'text/markdown' });
+      const blob = new Blob([LAST_REPORT.markdown_report], { type: "text/markdown" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `${LAST_REPORT.report_id}.md`;
       a.click();
@@ -771,7 +1627,7 @@
     }
 
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     }
 
     init();
